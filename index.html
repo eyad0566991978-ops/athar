@@ -846,7 +846,7 @@ function webSpeech(){const R=window.SpeechRecognition||window.webkitSpeechRecogn
  return {start(){want=true;mk();r.start();return Promise.resolve()},stop(){want=false;try{if(r)r.stop()}catch(e){}return Promise.resolve()},onFinal(f){fin=f},onPartial(f){par=f},onState(f){st=f}}}
 function wireDict(d){DICT=d;try{DICT.onFinal(({text})=>handleText(text||''));DICT.onPartial(({text})=>{const e=$('#rpart');if(e)e.textContent=text||''});DICT.onState(({state})=>{if(RC&&state==='idle'&&RC.run){closeSeg();setRun(false)}})}catch(e){}const n=$('#rnoDict');if(n)n.hidden=true}
 function initWebSpeech(){const w=webSpeech();if(w)wireDict(w)}
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator){const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!reloaded){reloaded=true;location.reload()}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}
 
 /* ===== البدء ===== */
 applyPrefs();
